@@ -1166,6 +1166,19 @@ class ServerConfig(
         description = "Split long images into smaller pages after downloading a chapter",
     )
 
+    val h2CacheSizeMb: MutableStateFlow<Int> by IntSetting(
+        protoNumber = 102,
+        group = SettingGroup.DATABASE,
+        privacySafe = true,
+        defaultValue = 64,
+        min = 0,
+        description =
+            "H2 only: size in MB of the database's page cache, kept in the server's memory. " +
+                "H2's own default of 16 MB is too small for the library list, which then rereads its pages " +
+                "from the database file on every load. 0 leaves the size stored in the database unchanged.",
+        requiresRestart = true,
+    )
+
     /** ****************************************************************** **/
     /**                                                                    **/
     /**                          Renamed settings                          **/

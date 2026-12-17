@@ -54,7 +54,7 @@ object DBManager {
                     }
 
                     DatabaseType.H2 -> {
-                        jdbcUrl = "jdbc:h2:${applicationDirs.dataRoot}/database"
+                        jdbcUrl = h2JdbcUrl(applicationDirs.dataRoot, serverConfig.h2CacheSizeMb.value)
                         driverClassName = "org.h2.Driver"
                         // H2 specific optimizations
                         addDataSourceProperty("cachePrepStmts", "true")
@@ -121,7 +121,7 @@ object DBManager {
 
                 DatabaseType.H2 -> {
                     Database.connect(
-                        "jdbc:h2:${Injekt.get<ApplicationDirs>().dataRoot}/database",
+                        h2JdbcUrl(Injekt.get<ApplicationDirs>().dataRoot, serverConfig.h2CacheSizeMb.value),
                         "org.h2.Driver",
                         databaseConfig = dbConfig,
                     )
@@ -143,6 +143,18 @@ object DBManager {
         }
 
     val format = Json { prettyPrint = false }
+
+    /**
+     * The H2 database URL. A positive [cacheSizeMb] sets H2's page cache (CACHE_SIZE, in KB) each time the
+     * database opens; 0 leaves the size stored in the database.
+     */
+    fun h2JdbcUrl(
+        dataRoot: String,
+        cacheSizeMb: Int,
+    ): String {
+        val url = "jdbc:h2:$dataRoot/database"
+        return if (cacheSizeMb > 0) "$url;CACHE_SIZE=${cacheSizeMb * 1024}" else url
+    }
 }
 
 private val logger = KotlinLogging.logger {}

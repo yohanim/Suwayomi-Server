@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import suwayomi.tachidesk.graphql.server.subscriptions.ApolloSubscriptionProtocolHandler
 import suwayomi.tachidesk.server.JavalinSetup.future
+import suwayomi.tachidesk.server.diag.RequestDiag
 import suwayomi.tachidesk.server.user.ForbiddenException
 import suwayomi.tachidesk.server.user.UnauthorizedException
 import tools.jackson.module.kotlin.jacksonObjectMapper
@@ -89,6 +90,7 @@ class TachideskGraphQLServer(
                 .queryExecutionStrategy(AsyncExecutionStrategy(exceptionHandler))
                 .mutationExecutionStrategy(AsyncExecutionStrategy(exceptionHandler))
                 .subscriptionExecutionStrategy(FlowSubscriptionExecutionStrategy(exceptionHandler))
+                .instrumentation(RequestDiag.instrumentation)
                 .build()
 
         fun create(): TachideskGraphQLServer {

@@ -15,6 +15,7 @@ import suwayomi.tachidesk.graphql.server.TachideskGraphQLServer
 import suwayomi.tachidesk.graphql.server.TemporaryFileStorage
 import suwayomi.tachidesk.graphql.types.AuthMode
 import suwayomi.tachidesk.server.JavalinSetup.future
+import suwayomi.tachidesk.server.diag.RequestDiag
 import suwayomi.tachidesk.server.serverConfig
 import kotlin.io.path.inputStream
 
@@ -44,9 +45,12 @@ object GraphQLController {
             ctx.result("CSRF mismatch")
             return
         }
+        val diag = RequestDiag.begin()
         ctx.future {
             future {
                 server.execute(ctx)
+            }.whenComplete { _, _ ->
+                RequestDiag.end(diag, ctx)
             }.thenApply {
                 if (it != null) {
                     ctx.json(it)

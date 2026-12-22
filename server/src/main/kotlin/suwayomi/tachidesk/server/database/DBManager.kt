@@ -141,6 +141,8 @@ object DBManager {
         hikariDataSource = null
     }
 
+    fun poolWaiting(): Int? = hikariDataSource?.hikariPoolMXBean?.threadsAwaitingConnection
+
     fun getPoolStats(): String? =
         hikariDataSource?.let { ds ->
             "DB Pool Stats - Active: ${ds.hikariPoolMXBean.activeConnections}, " +
